@@ -61,11 +61,51 @@ En la terminal verás un mensaje indicando que el servidor está corriendo (usua
 ```text
 src/
 ├── api/
-│   └── fastForexService.js   # Configuración de Axios y llamadas a la API
+│   ├── fastForexService.js       # Configuración de Axios y llamadas a la API
+│   └── fastForexService.test.js  # Pruebas unitarias del servicio
 ├── components/
-│   ├── Converter.jsx         # Componente de conversión en tiempo real
-│   └── HistoricalChart.jsx   # Gráfico de fluctuación de los últimos 30 días
-├── App.jsx                   # Componente principal que maneja los estados (Lifting State Up)
-├── main.jsx                  # Punto de entrada de la app React
-└── index.css                 # Estilos globales
+│   ├── Converter.jsx             # Componente de conversión en tiempo real
+│   ├── Converter.test.jsx        # Pruebas de UI del conversor
+│   └── HistoricalChart.jsx       # Gráfico de fluctuación de los últimos 7 días
+├── App.jsx                       # Componente principal que maneja los estados (Lifting State Up)
+├── App.test.jsx                  # Prueba de integración principal
+├── main.jsx                      # Punto de entrada de la app React
+└── index.css                     # Estilos globales y tema oscuro/claro
 ```
+
+
+### 5. 🧪 Entorno de Pruebas (Testing)
+El proyecto cuenta con un entorno robusto de pruebas automatizadas configurado para ejecutarse en Node.js, simulando el comportamiento del navegador.
+
+#### Librerías Utilizadas
+
+1. Jest: Framework principal de pruebas (Test Runner). Proporciona el entorno de aserciones (expect), la estructura funcional (describe, it) y las utilidades esenciales para crear "mocks" (simulaciones) de funciones externas.
+2. React Testing Library (RTL): Ecosistema de herramientas (@testing-library/react, @testing-library/jest-dom, @testing-library/user-event) diseñado para probar componentes de React desde la perspectiva del usuario. En lugar de probar la lógica interna (detalles de implementación), busca interactuar con el DOM emulando a un humano.
+3. Babel & Plugins: Herramientas de transpilación (babel-jest, babel-plugin-transform-vite-meta-env). Dado que el proyecto usa Vite (ES Modules), Babel traduce la sintaxis moderna de JavaScript, el JSX y las variables de entorno (import.meta.env) a un formato que Jest (basado en CommonJS) pueda interpretar correctamente al vuelo.
+
+#### Cómo Ejecutar las Pruebas
+Para correr la suite completa de pruebas unitarias y de interfaz, asegúrate de haber instalado todas las dependencias y ejecuta el siguiente comando en la raíz del proyecto:
+
+```bash
+npm run test
+```
+
+### 6. 📄 Descripción de las Pruebas
+1. Pruebas Unitarias (Servicios de Red)
+    Archivo principal: src/api/fastForexService.test.js
+    
+    Estas pruebas aíslan la lógica de conexión con el backend de FastForex. Para evitar consumir la cuota gratuita de la API durante cada prueba, se realiza un "mock" del cliente Axios.
+    
+    Caso de Éxito: Verifica que el código invoque la URL correcta con los parámetros requeridos (moneda base y destino) y sea capaz de retornar adecuadamente la estructura de datos que procesa de la respuesta falsa.
+    
+    Caso de Error: Simula un fallo de red o un código de rechazo del servidor (ej. límite de peticiones excedido). Esto garantiza que el bloque try/catch implementado sea efectivo y la aplicación atrape la excepción en lugar de crashear abruptamente.
+
+2. Pruebas de Interfaz (Componentes UI)
+    Archivo principal: src/components/Converter.test.jsx
+    Estas pruebas validan el comportamiento visual y la correcta interacción humana con el componente de conversión.
+    
+    Renderizado Inicial: 
+    
+    Comprueba que al inyectar el componente en el DOM virtual, existan todos los campos vitales accesibles (inputs numéricos, menús desplegables) y que su estado por defecto sea el esperado.
+    
+    Simulación Dinámica (User Event): Utiliza la librería userEvent para emular a un humano borrando datos y tecleando en tiempo real. Mediante la función asíncrona waitFor, la prueba verifica que el componente respete el mecanismo de "Debounce" (retraso de 500ms para no saturar la red) y que, al finalizar el lapso, el resultado numérico en la pantalla se actualice correctamente basado en el mock de la tasa de cambio.
